@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐍 Serpientes y Escaleras</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',sans-serif;background:#1a1a2e;color:#fff;min-height:100vh}
+  #app{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+
+  /* LOBBY */
+  #lobby{text-align:center;max-width:420px;width:100%}
+  #lobby h1{font-size:2rem;margin-bottom:4px}
+  .emoji-big{font-size:3rem;margin-bottom:8px}
+  .sub{color:#aaa;margin-bottom:20px;font-size:.9rem}
+  .card{background:#16213e;border-radius:16px;padding:24px;margin-bottom:12px}
+  input{width:100%;padding:12px 14px;border-radius:10px;border:2px solid #333;background:#0f3460;color:#fff;font-size:1rem;margin-bottom:10px;outline:none;transition:border .2s}
+  input:focus{border-color:#e94560}
+  .btn{width:100%;padding:13px;border-radius:10px;border:none;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s}
+  .btn-red{background:#e94560;color:#fff}
+  .btn-red:hover{background:#c73652;transform:translateY(-1px)}
+  .btn-blue{background:#0f3460;color:#fff;margin-top:8px}
+  .btn-blue:hover{background:#1a4a8a}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .divider{text-align:center;color:#555;margin:6px 0;font-size:.85rem}
+
+  /* WAITING */
+  #waiting{text-align:center;max-width:500px;width:100%;display:none}
+  .room-code{font-size:3.5rem;font-weight:900;letter-spacing:8px;color:#e94560;background:#16213e;padding:20px;border-radius:16px;margin:12px 0}
+  .share-link{background:#0f3460;padding:10px 14px;border-radius:8px;font-size:.72rem;word-break:break-all;color:#60a5fa;margin:8px 0;cursor:pointer}
+  .players-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+  .chip{background:#16213e;border-radius:20px;padding:7px 14px;font-size:.85rem;display:flex;align-items:center;gap:7px}
+  .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+
+  /* GAME HOST */
+  #game{width:100%;max-width:1050px;display:none}
+  .game-layout{display:flex;gap:14px;align-items:flex-start}
+  .board-wrap{flex:1;min-width:0}
+  canvas{border-radius:14px;width:100%;height:auto;display:block;cursor:default}
+  .side{width:210px;display:flex;flex-direction:column;gap:10px}
+
+  .panel{background:#16213e;border-radius:14px;padding:16px}
+  .panel h3{font-size:.85rem;color:#aaa;margin-bottom:10px}
+
+  .dice-wrap{text-align:center}
+  .dice-btn{width:76px;height:76px;border-radius:14px;border:none;font-size:2.4rem;cursor:pointer;background:#e94560;transition:all .15s;display:block;margin:8px auto}
+  .dice-btn:hover:not(:disabled){transform:scale(1.1) rotate(-5deg)}
+  .dice-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .dice-info{font-size:.78rem;color:#aaa;margin-top:4px;min-height:18px}
+
+  .rank-item{display:flex;align-items:center;gap:7px;padding:5px 0;font-size:.82rem;border-bottom:1px solid #1a1a2e}
+  .rank-item:last-child{border-bottom:none}
+  .rank-num{color:#aaa;width:18px;font-size:.75rem}
+  .rank-pos{margin-left:auto;font-weight:700;color:#e94560}
+
+  .log-wrap{max-height:160px;overflow-y:auto}
+  .log-entry{font-size:.72rem;color:#bbb;padding:3px 0;border-bottom:1px solid #1a1a2e}
+
+  /* PLAYER MOBILE */
+  #pview{text-align:center;max-width:380px;width:100%;display:none}
+  .my-casilla{font-size:5rem;font-weight:900;color:#e94560;line-height:1}
+  .my-label{color:#aaa;font-size:.85rem;margin-bottom:16px}
+
+  /* WIN */
+  #winScreen{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:999;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+  #winScreen h1{font-size:2.6rem;margin-top:12px}
+
+  @media(max-width:680px){
+    .game-layout{flex-direction:column}
+    .side{width:100%;flex-direction:row;flex-wrap:wrap}
+    .panel{flex:1;min-width:140px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- LOBBY -->
+<div id="lobby">
+  <div class="emoji-big">🐍🎲🪜</div>
+  <h1>Serpientes y Escaleras</h1>
+  <p class="sub">Multijugador en tiempo real · hasta 30+ jugadores</p>
+  <div class="card">
+    <input id="nameIn" placeholder="Tu nombre" maxlength="18"/>
+    <button class="btn btn-red" onclick="createRoom()">🏠 Crear sala</button>
+    <div class="divider">— o únete a una sala existente —</div>
+    <input id="codeIn" placeholder="Código (4 letras)" maxlength="4" style="text-transform:uppercase;letter-spacing:4px" oninput="this.value=this.value.toUpperCase()"/>
+    <button class="btn btn-blue" onclick="joinRoom()">🔗 Unirse</button>
+  </div>
+</div>
+
+<!-- WAITING -->
+<div id="waiting">
+  <h2>🎮 Sala lista</h2>
+  <p style="color:#aaa;font-size:.85rem">Comparte el código o el link</p>
+  <div class="room-code" id="dispCode">----</div>
+  <div class="share-link" id="dispLink" onclick="copyLink()" title="Clic para copiar"></div>
+  <div class="players-grid" id="playersList"></div>
+  <p style="color:#aaa;font-size:.8rem" id="waitMsg">Esperando jugadores... (mínimo 2)</p>
+  <button class="btn btn-red" id="startBtn" onclick="startGame()" disabled style="margin-top:14px">🚀 Iniciar juego</button>
+</div>
+
+<!-- GAME HOST -->
+<div id="game">
+  <div class="game-layout">
+    <div class="board-wrap"><canvas id="board" width="700" height="700"></canvas></div>
+    <div class="side">
+      <div class="panel dice-wrap">
+        <div style="font-weight:700;font-size:.9rem">🎲 Tu dado</div>
+        <button class="dice-btn" id="diceBtn" onclick="rollDice()">🎲</button>
+        <div class="dice-info" id="diceInfo"></div>
+        <div class="dice-info" id="myPosInfo" style="color:#e94560;font-weight:700"></div>
+      </div>
+      <div class="panel">
+        <h3>🏆 Ranking</h3>
+        <div id="rankList"></div>
+      </div>
+      <div class="panel">
+        <h3>📋 Historial</h3>
+        <div class="log-wrap" id="logList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER MOBILE VIEW -->
+<div id="pview">
+  <div class="emoji-big">🎲</div>
+  <h2 id="pvName" style="margin-bottom:8px"></h2>
+  <div class="my-casilla" id="pvPos">1</div>
+  <div class="my-label">casilla actual</div>
+  <div class="panel dice-wrap" style="margin-bottom:12px">
+    <button class="dice-btn" id="pvDiceBtn" onclick="rollDice()" disabled>🎲</button>
+    <div class="dice-info" id="pvDiceInfo"></div>
+  </div>
+  <div class="panel" style="text-align:left">
+    <h3 style="margin-bottom:8px">🏆 Ranking</h3>
+    <div id="pvRankList"></div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<!-- WIN -->
+<div id="winScreen">
+  <div style="font-size:5rem">🏆</div>
+  <h1 id="winName"></h1>
+  <p style="color:#aaa;font-size:1.1rem;margin-top:8px">¡Llegó primero a la casilla 55!</p>
+  <button class="btn btn-red" style="max-width:200px;margin-top:24px" onclick="location.reload()">Jugar de nuevo</button>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDlYk-EPDcvCzLzcRQLHiHYcL-Oe4iN8Zo",
+  authDomain: "serpientes-escaleras-d60ac.firebaseapp.com",
+  databaseURL: "https://serpientes-escaleras-d60ac-default-rtdb.firebaseio.com",
+  projectId: "serpientes-escaleras-d60ac",
+  storageBucket: "serpientes-escaleras-d60ac.firebasestorage.app",
+  messagingSenderId: "332799060188",
+  appId: "1:332799060188:web:7e2a390da00febd9d6ac19"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getDatabase(fbApp);
+
+// ===== CONSTANTS =====
+const SNAKES  = {17:4, 54:19, 48:31, 36:22, 43:27, 32:14, 46:10};
+const LADDERS = {3:16, 7:24, 12:29, 22:38, 28:41, 33:47, 42:52};
+const TOTAL   = 55;
+const COLORS  = ['#e94560','#f0a500','#4ecca3','#a78bfa','#60a5fa','#fb923c','#34d399','#f472b6','#818cf8','#22d3ee',
+                 '#ef4444','#84cc16','#06b6d4','#8b5cf6','#f59e0b','#10b981','#ec4899','#6366f1','#14b8a6','#f97316'];
+
+let myId = '', myName = '', roomCode = '', isHost = false, rolling = false;
+let gameState = null; // local mirror of Firebase
+
+// ===== HELPERS =====
+window.genCode = () => Math.random().toString(36).substr(2,4).toUpperCase();
+window.genId   = () => Math.random().toString(36).substr(2,9);
+
+function roomRef(code){ return ref(db, 'rooms/' + (code||roomCode)); }
+
+// ===== LOBBY =====
+window.createRoom = async () => {
+  myName = document.getElementById('nameIn').value.trim();
+  if (!myName){ alert('Ingresa tu nombre'); return; }
+  myId = genId(); isHost = true;
+  roomCode = genCode();
+  const colorIdx = 0;
+  const initState = {
+    started: false, winner: null, log: [],
+    players: { [myId]: {name:myName, pos:1, color:COLORS[colorIdx], finished:false} }
+  };
+  await set(roomRef(), initState);
+  showWaiting();
+  listenRoom();
+};
+
+window.joinRoom = async () => {
+  myName = document.getElementById('nameIn').value.trim();
+  roomCode = document.getElementById('codeIn').value.trim().toUpperCase();
+  if (!myName){ alert('Ingresa tu nombre'); return; }
+  if (roomCode.length !== 4){ alert('Código inválido (4 letras)'); return; }
+  const snap = await get(roomRef());
+  if (!snap.exists()){ alert('Sala no encontrada'); return; }
+  const st = snap.val();
+  if (st.started){ alert('El juego ya inició'); return; }
+  myId = genId();
+  const colorIdx = Object.keys(st.players||{}).length % COLORS.length;
+  await update(ref(db, `rooms/${roomCode}/players/${myId}`),
+    {name:myName, pos:1, color:COLORS[colorIdx], finished:false});
+  showWaiting();
+  listenRoom();
+};
+
+// ===== WAITING ROOM =====
+function showWaiting(){
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('waiting').style.display = 'block';
+  document.getElementById('dispCode').textContent = roomCode;
+  const url = window.location.href.split('?')[0] + '?room=' + roomCode;
+  document.getElementById('dispLink').textContent = url;
+}
+
+window.copyLink = () => {
+  const url = window.location.href.split('?')[0] + '?room=' + roomCode;
+  navigator.clipboard.writeText(url).then(()=>alert('¡Link copiado!')).catch(()=>{});
+};
+
+window.startGame = async () => {
+  if (!isHost) return;
+  await update(roomRef(), {started:true, log:['🎮 ¡El juego ha comenzado! Todos pueden tirar el dado.']});
+};
+
+// ===== FIREBASE LISTENER =====
+function listenRoom(){
+  onValue(roomRef(), snap => {
+    if (!snap.exists()) return;
+    gameState = snap.val();
+    syncUI();
+  });
+}
+
+// ===== SYNC UI =====
+function syncUI(){
+  if (!gameState) return;
+  if (gameState.winner){
+    showWinner(gameState.winner); return;
+  }
+  if (!gameState.started){
+    renderWaiting(); return;
+  }
+  // Game started
+  if (isHost){
+    document.getElementById('waiting').style.display = 'none';
+    document.getElementById('game').style.display = 'block';
+    renderBoard();
+    renderRanking('rankList');
+    renderLog();
+    updateDiceState('diceBtn','diceInfo','myPosInfo');
+  } else {
+    document.getElementById('waiting').style.display = 'none';
+    document.getElementById('pview').style.display = 'block';
+    renderRanking('pvRankList');
+    updateDiceState('pvDiceBtn','pvDiceInfo',null);
+    const me = gameState.players?.[myId];
+    if (me){
+      document.getElementById('pvPos').textContent = me.pos;
+      document.getElementById('pvName').textContent = '👤 ' + me.name;
+    }
+  }
+}
+
+function renderWaiting(){
+  const players = Object.values(gameState.players||{});
+  document.getElementById('playersList').innerHTML = players.map(p=>
+    `<div class="chip"><div class="dot" style="background:${p.color}"></div>${p.name}</div>`
+  ).join('');
+  const n = players.length;
+  document.getElementById('waitMsg').textContent = n < 2 ? 'Esperando jugadores... (mínimo 2)' : `${n} jugador(es) listos ✅`;
+  document.getElementById('startBtn').disabled = !isHost || n < 2;
+}
+
+// ===== DICE =====
+function updateDiceState(btnId, infoId, posId){
+  const me = gameState?.players?.[myId];
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  const canRoll = me && !me.finished && gameState.started && !rolling;
+  btn.disabled = !canRoll;
+  if (posId){
+    const el = document.getElementById(posId);
+    if (el && me) el.textContent = `Casilla: ${me.pos}`;
+  }
+}
+
+const FACES = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
+
+window.rollDice = async () => {
+  if (rolling) return;
+  const me = gameState?.players?.[myId];
+  if (!me || me.finished || !gameState.started) return;
+  rolling = true;
+  ['diceBtn','pvDiceBtn'].forEach(id=>{ const e=document.getElementById(id); if(e) e.disabled=true; });
+
+  // Animate
+  let n = 12;
+  const iv = setInterval(()=>{
+    const r = Math.ceil(Math.random()*6);
+    ['diceBtn','pvDiceBtn'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=FACES[r]; });
+    if(--n<=0) clearInterval(iv);
+  }, 75);
+
+  setTimeout(async ()=>{
+    const roll = Math.ceil(Math.random()*6);
+    ['diceBtn','pvDiceBtn'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=FACES[roll]; });
+
+    // Fresh read to avoid conflicts
+    const snap = await get(roomRef());
+    const st = snap.val();
+    const player = st.players[myId];
+    let newPos = player.pos + roll;
+    let msg = `${myName} sacó ${roll}`;
+    let winner = st.winner;
+
+    if (newPos >= TOTAL){
+      newPos = TOTAL;
+      winner = myName;
+      msg += ` → 🏆 ¡GANÓ en casilla ${newPos}!`;
+    } else if (SNAKES[newPos]){
+      const from = newPos; newPos = SNAKES[newPos];
+      msg += ` → casilla ${from} 🐍 bajó a ${newPos}`;
+    } else if (LADDERS[newPos]){
+      const from = newPos; newPos = LADDERS[newPos];
+      msg += ` → casilla ${from} 🪜 subió a ${newPos}`;
+    } else {
+      msg += ` → casilla ${newPos}`;
+    }
+
+    const logArr = Array.isArray(st.log) ? [msg, ...st.log].slice(0,60) : [msg];
+
+    const updates = {};
+    updates[`players/${myId}/pos`] = newPos;
+    updates[`players/${myId}/finished`] = newPos >= TOTAL;
+    updates['log'] = logArr;
+    if (winner) updates['winner'] = winner;
+    await update(roomRef(), updates);
+
+    rolling = false;
+  }, 950);
+};
+
+// ===== BOARD =====
+function renderBoard(){
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  const W=700, H=700, COLS=7, ROWS=Math.ceil(TOTAL/COLS);
+  const cw=W/COLS, ch=H/ROWS;
+  ctx.clearRect(0,0,W,H);
+
+  // bg
+  ctx.fillStyle='#2d5a27'; ctx.fillRect(0,0,W,H);
+
+  for(let i=1;i<=TOTAL;i++){
+    const {x,y}=cellXY(i,cw,ch,ROWS);
+    let bg = i%2===0 ? '#4a7c40' : '#5a9048';
+    if(SNAKES[i])  bg='#7f1d1d';
+    if(LADDERS[i]) bg='#1e3a5f';
+    if(i===TOTAL)  bg='#713f12';
+
+    roundRect(ctx,x+2,y+2,cw-4,ch-4,7);
+    ctx.fillStyle=bg; ctx.fill();
+    ctx.strokeStyle='#2d5a27'; ctx.lineWidth=2; ctx.stroke();
+
+    // number
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    ctx.font=`bold ${cw*.2}px sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText(i, x+cw/2, y+5);
+
+    // icons
+    const ic = SNAKES[i]?'🐍': LADDERS[i]?'🪜': i===TOTAL?'🏆':'';
+    if(ic){ ctx.font=`${cw*.38}px sans-serif`; ctx.fillText(ic, x+cw/2, y+ch*.38); }
+  }
+
+  // players grouped by position
+  const players = Object.values(gameState.players||{});
+  const byPos = {};
+  players.forEach(p=>{ if(!byPos[p.pos]) byPos[p.pos]=[]; byPos[p.pos].push(p); });
+
+  Object.entries(byPos).forEach(([pos,ps])=>{
+    const {x,y}=cellXY(+pos,cw,ch,ROWS);
+    ps.forEach((p,idx)=>{
+      const ox=(idx%3)*(cw*.27)-cw*.18;
+      const oy=Math.floor(idx/3)*(ch*.28);
+      const cx2=x+cw*.5+ox, cy2=y+ch*.65+oy;
+      const r=Math.min(cw,ch)*.14;
+      ctx.beginPath(); ctx.arc(cx2,cy2,r,0,Math.PI*2);
+      ctx.fillStyle=p.color; ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle='#fff';
+      ctx.font=`bold ${r*1.1}px sans-serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(p.name[0].toUpperCase(), cx2, cy2);
+    });
+  });
+}
+
+function cellXY(n,cw,ch,rows){
+  const idx=n-1, row=Math.floor(idx/7), col=idx%7;
+  const aC=row%2===0?col:(6-col), aR=rows-1-row;
+  return {x:aC*cw, y:aR*ch};
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+// ===== RANKING =====
+function renderRanking(elId){
+  const el=document.getElementById(elId); if(!el) return;
+  const players=Object.values(gameState.players||{}).sort((a,b)=>b.pos-a.pos);
+  el.innerHTML=players.map((p,i)=>`
+    <div class="rank-item">
+      <span class="rank-num">${i+1}</span>
+      <div class="dot" style="background:${p.color}"></div>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</span>
+      <span class="rank-pos">${p.pos}</span>
+    </div>`).join('');
+}
+
+function renderLog(){
+  const el=document.getElementById('logList'); if(!el) return;
+  const logs=Array.isArray(gameState.log)?gameState.log:[];
+  el.innerHTML=logs.map(l=>`<div class="log-entry">${l}</div>`).join('');
+}
+
+// ===== WIN =====
+function showWinner(name){
+  document.getElementById('winName').textContent='🎉 '+name+' ganó!';
+  const ws=document.getElementById('winScreen');
+  ws.style.display='flex';
+  confetti();
+}
+
+function confetti(){
+  for(let i=0;i<90;i++){
+    const el=document.createElement('div');
+    el.style.cssText=`position:fixed;width:10px;height:10px;border-radius:2px;
+      background:${COLORS[Math.floor(Math.random()*COLORS.length)]};
+      left:${Math.random()*100}vw;top:-20px;z-index:9999;pointer-events:none`;
+    document.body.appendChild(el);
+    el.animate([
+      {transform:'translateY(0) rotate(0)',opacity:1},
+      {transform:`translateY(110vh) rotate(${Math.random()*720}deg)`,opacity:0}
+    ],{duration:2000+Math.random()*2000,delay:Math.random()*800}).onfinish=()=>el.remove();
+  }
+}
+
+// ===== AUTO-JOIN FROM URL =====
+window.addEventListener('load',()=>{
+  const p=new URLSearchParams(window.location.search);
+  const r=p.get('room');
+  if(r) document.getElementById('codeIn').value=r.toUpperCase();
+});
+</script>
+</body>
+</html>
