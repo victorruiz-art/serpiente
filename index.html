@@ -9,7 +9,6 @@
   body{font-family:'Segoe UI',sans-serif;background:#1a1a2e;color:#fff;min-height:100vh}
   #app{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:16px}
 
-  /* LOBBY */
   #lobby{text-align:center;max-width:420px;width:100%}
   #lobby h1{font-size:2rem;margin-bottom:4px}
   .emoji-big{font-size:3rem;margin-bottom:8px}
@@ -25,7 +24,6 @@
   .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
   .divider{text-align:center;color:#555;margin:6px 0;font-size:.85rem}
 
-  /* WAITING */
   #waiting{text-align:center;max-width:500px;width:100%;display:none}
   .room-code{font-size:3.5rem;font-weight:900;letter-spacing:8px;color:#e94560;background:#16213e;padding:20px;border-radius:16px;margin:12px 0}
   .share-link{background:#0f3460;padding:10px 14px;border-radius:8px;font-size:.72rem;word-break:break-all;color:#60a5fa;margin:8px 0;cursor:pointer}
@@ -33,36 +31,47 @@
   .chip{background:#16213e;border-radius:20px;padding:7px 14px;font-size:.85rem;display:flex;align-items:center;gap:7px}
   .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
 
-  /* GAME HOST */
   #game{width:100%;max-width:1050px;display:none}
   .game-layout{display:flex;gap:14px;align-items:flex-start}
   .board-wrap{flex:1;min-width:0}
-  canvas{border-radius:14px;width:100%;height:auto;display:block;cursor:default}
+  canvas{border-radius:14px;width:100%;height:auto;display:block}
   .side{width:210px;display:flex;flex-direction:column;gap:10px}
-
   .panel{background:#16213e;border-radius:14px;padding:16px}
   .panel h3{font-size:.85rem;color:#aaa;margin-bottom:10px}
-
   .dice-wrap{text-align:center}
   .dice-btn{width:76px;height:76px;border-radius:14px;border:none;font-size:2.4rem;cursor:pointer;background:#e94560;transition:all .15s;display:block;margin:8px auto}
   .dice-btn:hover:not(:disabled){transform:scale(1.1) rotate(-5deg)}
   .dice-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
   .dice-info{font-size:.78rem;color:#aaa;margin-top:4px;min-height:18px}
-
   .rank-item{display:flex;align-items:center;gap:7px;padding:5px 0;font-size:.82rem;border-bottom:1px solid #1a1a2e}
   .rank-item:last-child{border-bottom:none}
   .rank-num{color:#aaa;width:18px;font-size:.75rem}
   .rank-pos{margin-left:auto;font-weight:700;color:#e94560}
-
   .log-wrap{max-height:160px;overflow-y:auto}
   .log-entry{font-size:.72rem;color:#bbb;padding:3px 0;border-bottom:1px solid #1a1a2e}
 
-  /* PLAYER MOBILE */
   #pview{text-align:center;max-width:380px;width:100%;display:none}
   .my-casilla{font-size:5rem;font-weight:900;color:#e94560;line-height:1}
   .my-label{color:#aaa;font-size:.85rem;margin-bottom:16px}
 
-  /* WIN */
+  /* QUESTION MODAL */
+  #questionModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;align-items:center;justify-content:center;padding:20px}
+  .q-card{background:#16213e;border-radius:20px;padding:28px;max-width:480px;width:100%;text-align:center}
+  .q-badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.8rem;font-weight:700;margin-bottom:16px}
+  .q-snake{background:#7f1d1d;color:#fca5a5}
+  .q-ladder{background:#1e3a5f;color:#93c5fd}
+  .q-category{font-size:.75rem;color:#aaa;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+  .q-text{font-size:1.1rem;font-weight:600;margin-bottom:24px;line-height:1.5}
+  .q-btns{display:flex;gap:12px;justify-content:center}
+  .q-btn{flex:1;padding:14px;border-radius:12px;border:none;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s}
+  .q-true{background:#16a34a;color:#fff}
+  .q-true:hover{background:#15803d}
+  .q-false{background:#dc2626;color:#fff}
+  .q-false:hover{background:#b91c1c}
+  .q-result{margin-top:16px;font-size:1rem;font-weight:700;min-height:24px;padding:10px;border-radius:10px}
+  .q-correct{background:#166534;color:#bbf7d0}
+  .q-wrong{background:#7f1d1d;color:#fecaca}
+
   #winScreen{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:999;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
   #winScreen h1{font-size:2.6rem;margin-top:12px}
 
@@ -76,11 +85,10 @@
 <body>
 <div id="app">
 
-<!-- LOBBY -->
 <div id="lobby">
   <div class="emoji-big">🐍🎲🪜</div>
   <h1>Serpientes y Escaleras</h1>
-  <p class="sub">Multijugador en tiempo real · hasta 30+ jugadores</p>
+  <p class="sub">Estadística · Multijugador en tiempo real</p>
   <div class="card">
     <input id="nameIn" placeholder="Tu nombre" maxlength="18"/>
     <button class="btn btn-red" onclick="createRoom()">🏠 Crear sala</button>
@@ -90,7 +98,6 @@
   </div>
 </div>
 
-<!-- WAITING -->
 <div id="waiting">
   <h2>🎮 Sala lista</h2>
   <p style="color:#aaa;font-size:.85rem">Comparte el código o el link</p>
@@ -101,7 +108,6 @@
   <button class="btn btn-red" id="startBtn" onclick="startGame()" disabled style="margin-top:14px">🚀 Iniciar juego</button>
 </div>
 
-<!-- GAME HOST -->
 <div id="game">
   <div class="game-layout">
     <div class="board-wrap"><canvas id="board" width="700" height="700"></canvas></div>
@@ -124,7 +130,6 @@
   </div>
 </div>
 
-<!-- PLAYER MOBILE VIEW -->
 <div id="pview">
   <div class="emoji-big">🎲</div>
   <h2 id="pvName" style="margin-bottom:8px"></h2>
@@ -140,9 +145,22 @@
   </div>
 </div>
 
-</div><!-- #app -->
+</div>
 
-<!-- WIN -->
+<!-- QUESTION MODAL -->
+<div id="questionModal">
+  <div class="q-card">
+    <div class="q-badge" id="qBadge"></div>
+    <div class="q-category" id="qCategory"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-btns">
+      <button class="q-btn q-true" onclick="answerQuestion(true)">✅ Verdadero</button>
+      <button class="q-btn q-false" onclick="answerQuestion(false)">❌ Falso</button>
+    </div>
+    <div class="q-result" id="qResult"></div>
+  </div>
+</div>
+
 <div id="winScreen">
   <div style="font-size:5rem">🏆</div>
   <h1 id="winName"></h1>
@@ -150,7 +168,6 @@
   <button class="btn btn-red" style="max-width:200px;margin-top:24px" onclick="location.reload()">Jugar de nuevo</button>
 </div>
 
-<!-- Firebase -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
@@ -168,265 +185,367 @@ const firebaseConfig = {
 const fbApp = initializeApp(firebaseConfig);
 const db = getDatabase(fbApp);
 
-// ===== CONSTANTS =====
+// ===== QUESTIONS =====
+const QUESTIONS = [
+  // MEDIA
+  {cat:'Media',text:'La media es el valor que más se repite en un conjunto de datos.',answer:false},
+  {cat:'Media',text:'Para calcular la media se suman todos los valores y se divide entre la cantidad de datos.',answer:true},
+  {cat:'Media',text:'La media siempre es igual a uno de los datos del conjunto.',answer:false},
+  {cat:'Media',text:'Si los datos son 2, 4 y 6, la media es 4.',answer:true},
+  {cat:'Media',text:'La media puede verse afectada por valores extremos (atípicos).',answer:true},
+  {cat:'Media',text:'La media de 10, 20 y 30 es 25.',answer:false},
+  {cat:'Media',text:'La media aritmética es una medida de tendencia central.',answer:true},
+  {cat:'Media',text:'La media siempre coincide con la mediana.',answer:false},
+
+  // MEDIANA
+  {cat:'Mediana',text:'La mediana es el valor central de un conjunto de datos ordenados.',answer:true},
+  {cat:'Mediana',text:'La mediana siempre es igual a la media.',answer:false},
+  {cat:'Mediana',text:'Si hay un número par de datos, la mediana es el promedio de los dos valores centrales.',answer:true},
+  {cat:'Mediana',text:'La mediana no se ve afectada por valores extremos.',answer:true},
+  {cat:'Mediana',text:'En el conjunto 1, 3, 5, 7, 9 la mediana es 5.',answer:true},
+  {cat:'Mediana',text:'Para encontrar la mediana no es necesario ordenar los datos.',answer:false},
+  {cat:'Mediana',text:'En el conjunto 2, 4, 6, 8 la mediana es 5.',answer:true},
+  {cat:'Mediana',text:'La mediana siempre es el dato que está en la mitad de la lista sin ordenar.',answer:false},
+
+  // MODA
+  {cat:'Moda',text:'La moda es el valor que más se repite en un conjunto de datos.',answer:true},
+  {cat:'Moda',text:'Un conjunto de datos solo puede tener una moda.',answer:false},
+  {cat:'Moda',text:'Si ningún valor se repite, el conjunto no tiene moda.',answer:true},
+  {cat:'Moda',text:'En el conjunto 3, 3, 5, 7, 9 la moda es 3.',answer:true},
+  {cat:'Moda',text:'La moda siempre es mayor que la media.',answer:false},
+  {cat:'Moda',text:'Un conjunto de datos puede ser bimodal si tiene dos valores que se repiten igual número de veces.',answer:true},
+  {cat:'Moda',text:'En el conjunto 1, 2, 3, 4, 5 la moda es 3.',answer:false},
+
+  // VARIABLES NOMINALES
+  {cat:'Variables Nominales',text:'Las variables nominales son aquellas que se pueden ordenar jerárquicamente.',answer:false},
+  {cat:'Variables Nominales',text:'El color de los ojos es un ejemplo de variable nominal.',answer:true},
+  {cat:'Variables Nominales',text:'Las variables nominales permiten calcular una media aritmética.',answer:false},
+  {cat:'Variables Nominales',text:'El tipo de sangre (A, B, AB, O) es una variable nominal.',answer:true},
+  {cat:'Variables Nominales',text:'Las variables nominales representan categorías sin orden.',answer:true},
+  {cat:'Variables Nominales',text:'El nombre de los países es una variable nominal.',answer:true},
+  {cat:'Variables Nominales',text:'Las variables nominales tienen un orden natural entre sus categorías.',answer:false},
+
+  // VARIABLES ORDINALES
+  {cat:'Variables Ordinales',text:'Las variables ordinales tienen categorías que se pueden ordenar.',answer:true},
+  {cat:'Variables Ordinales',text:'El nivel de satisfacción (bajo, medio, alto) es una variable ordinal.',answer:true},
+  {cat:'Variables Ordinales',text:'En las variables ordinales, la diferencia entre categorías es siempre igual.',answer:false},
+  {cat:'Variables Ordinales',text:'El nivel educativo (primaria, secundaria, universidad) es una variable ordinal.',answer:true},
+  {cat:'Variables Ordinales',text:'Las variables ordinales y nominales son exactamente iguales.',answer:false},
+  {cat:'Variables Ordinales',text:'Una escala de dolor del 1 al 10 es un ejemplo de variable ordinal.',answer:true},
+  {cat:'Variables Ordinales',text:'Las variables ordinales permiten calcular diferencias exactas entre categorías.',answer:false},
+];
+
 const SNAKES  = {17:4, 54:19, 48:31, 36:22, 43:27, 32:14, 46:10};
 const LADDERS = {3:16, 7:24, 12:29, 22:38, 28:41, 33:47, 42:52};
 const TOTAL   = 55;
 const COLORS  = ['#e94560','#f0a500','#4ecca3','#a78bfa','#60a5fa','#fb923c','#34d399','#f472b6','#818cf8','#22d3ee',
                  '#ef4444','#84cc16','#06b6d4','#8b5cf6','#f59e0b','#10b981','#ec4899','#6366f1','#14b8a6','#f97316'];
 
-let myId = '', myName = '', roomCode = '', isHost = false, rolling = false;
-let gameState = null; // local mirror of Firebase
+let myId='', myName='', roomCode='', isHost=false, rolling=false;
+let gameState=null;
+// Pending question state
+let pendingQ = null; // {type:'snake'|'ladder', from, to, question}
 
-// ===== HELPERS =====
-window.genCode = () => Math.random().toString(36).substr(2,4).toUpperCase();
-window.genId   = () => Math.random().toString(36).substr(2,9);
+window.genCode=()=>Math.random().toString(36).substr(2,4).toUpperCase();
+window.genId=()=>Math.random().toString(36).substr(2,9);
+function roomRef(c){return ref(db,'rooms/'+(c||roomCode));}
 
-function roomRef(code){ return ref(db, 'rooms/' + (code||roomCode)); }
+function randQ(){return QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];}
 
 // ===== LOBBY =====
-window.createRoom = async () => {
-  myName = document.getElementById('nameIn').value.trim();
-  if (!myName){ alert('Ingresa tu nombre'); return; }
-  myId = genId(); isHost = true;
-  roomCode = genCode();
-  const colorIdx = 0;
-  const initState = {
-    started: false, winner: null, log: [],
-    players: { [myId]: {name:myName, pos:1, color:COLORS[colorIdx], finished:false} }
-  };
-  await set(roomRef(), initState);
-  showWaiting();
-  listenRoom();
+window.createRoom = async()=>{
+  myName=document.getElementById('nameIn').value.trim();
+  if(!myName){alert('Ingresa tu nombre');return;}
+  myId=genId(); isHost=true; roomCode=genCode();
+  const init={started:false,winner:null,log:[],
+    players:{[myId]:{name:myName,pos:1,color:COLORS[0],finished:false}}};
+  await set(roomRef(),init);
+  showWaiting(); listenRoom();
 };
 
-window.joinRoom = async () => {
-  myName = document.getElementById('nameIn').value.trim();
-  roomCode = document.getElementById('codeIn').value.trim().toUpperCase();
-  if (!myName){ alert('Ingresa tu nombre'); return; }
-  if (roomCode.length !== 4){ alert('Código inválido (4 letras)'); return; }
-  const snap = await get(roomRef());
-  if (!snap.exists()){ alert('Sala no encontrada'); return; }
-  const st = snap.val();
-  if (st.started){ alert('El juego ya inició'); return; }
-  myId = genId();
-  const colorIdx = Object.keys(st.players||{}).length % COLORS.length;
-  await update(ref(db, `rooms/${roomCode}/players/${myId}`),
-    {name:myName, pos:1, color:COLORS[colorIdx], finished:false});
-  showWaiting();
-  listenRoom();
+window.joinRoom = async()=>{
+  myName=document.getElementById('nameIn').value.trim();
+  roomCode=document.getElementById('codeIn').value.trim().toUpperCase();
+  if(!myName){alert('Ingresa tu nombre');return;}
+  if(roomCode.length!==4){alert('Código inválido');return;}
+  const snap=await get(roomRef());
+  if(!snap.exists()){alert('Sala no encontrada');return;}
+  const st=snap.val();
+  if(st.started){alert('El juego ya inició');return;}
+  myId=genId();
+  const idx=Object.keys(st.players||{}).length%COLORS.length;
+  await update(ref(db,`rooms/${roomCode}/players/${myId}`),
+    {name:myName,pos:1,color:COLORS[idx],finished:false});
+  showWaiting(); listenRoom();
 };
 
-// ===== WAITING ROOM =====
 function showWaiting(){
-  document.getElementById('lobby').style.display = 'none';
-  document.getElementById('waiting').style.display = 'block';
-  document.getElementById('dispCode').textContent = roomCode;
-  const url = window.location.href.split('?')[0] + '?room=' + roomCode;
-  document.getElementById('dispLink').textContent = url;
+  document.getElementById('lobby').style.display='none';
+  document.getElementById('waiting').style.display='block';
+  document.getElementById('dispCode').textContent=roomCode;
+  const url=location.href.split('?')[0]+'?room='+roomCode;
+  document.getElementById('dispLink').textContent=url;
 }
-
-window.copyLink = () => {
-  const url = window.location.href.split('?')[0] + '?room=' + roomCode;
+window.copyLink=()=>{
+  const url=location.href.split('?')[0]+'?room='+roomCode;
   navigator.clipboard.writeText(url).then(()=>alert('¡Link copiado!')).catch(()=>{});
 };
-
-window.startGame = async () => {
-  if (!isHost) return;
-  await update(roomRef(), {started:true, log:['🎮 ¡El juego ha comenzado! Todos pueden tirar el dado.']});
+window.startGame=async()=>{
+  if(!isHost)return;
+  await update(roomRef(),{started:true,log:['🎮 ¡El juego ha comenzado!']});
 };
 
-// ===== FIREBASE LISTENER =====
 function listenRoom(){
-  onValue(roomRef(), snap => {
-    if (!snap.exists()) return;
-    gameState = snap.val();
+  onValue(roomRef(),snap=>{
+    if(!snap.exists())return;
+    gameState=snap.val();
     syncUI();
   });
 }
 
 // ===== SYNC UI =====
 function syncUI(){
-  if (!gameState) return;
-  if (gameState.winner){
-    showWinner(gameState.winner); return;
-  }
-  if (!gameState.started){
-    renderWaiting(); return;
-  }
-  // Game started
-  if (isHost){
-    document.getElementById('waiting').style.display = 'none';
-    document.getElementById('game').style.display = 'block';
-    renderBoard();
-    renderRanking('rankList');
-    renderLog();
+  if(!gameState)return;
+  if(gameState.winner){showWinner(gameState.winner);return;}
+  if(!gameState.started){renderWaiting();return;}
+  if(isHost){
+    document.getElementById('waiting').style.display='none';
+    document.getElementById('game').style.display='block';
+    renderBoard(); renderRanking('rankList'); renderLog();
     updateDiceState('diceBtn','diceInfo','myPosInfo');
   } else {
-    document.getElementById('waiting').style.display = 'none';
-    document.getElementById('pview').style.display = 'block';
+    document.getElementById('waiting').style.display='none';
+    document.getElementById('pview').style.display='block';
     renderRanking('pvRankList');
     updateDiceState('pvDiceBtn','pvDiceInfo',null);
-    const me = gameState.players?.[myId];
-    if (me){
-      document.getElementById('pvPos').textContent = me.pos;
-      document.getElementById('pvName').textContent = '👤 ' + me.name;
+    const me=gameState.players?.[myId];
+    if(me){
+      document.getElementById('pvPos').textContent=me.pos;
+      document.getElementById('pvName').textContent='👤 '+me.name;
     }
   }
 }
 
 function renderWaiting(){
-  const players = Object.values(gameState.players||{});
-  document.getElementById('playersList').innerHTML = players.map(p=>
-    `<div class="chip"><div class="dot" style="background:${p.color}"></div>${p.name}</div>`
-  ).join('');
-  const n = players.length;
-  document.getElementById('waitMsg').textContent = n < 2 ? 'Esperando jugadores... (mínimo 2)' : `${n} jugador(es) listos ✅`;
-  document.getElementById('startBtn').disabled = !isHost || n < 2;
+  const players=Object.values(gameState.players||{});
+  document.getElementById('playersList').innerHTML=players.map(p=>
+    `<div class="chip"><div class="dot" style="background:${p.color}"></div>${p.name}</div>`).join('');
+  const n=players.length;
+  document.getElementById('waitMsg').textContent=n<2?'Esperando jugadores... (mínimo 2)':`${n} jugador(es) listos ✅`;
+  document.getElementById('startBtn').disabled=!isHost||n<2;
+}
+
+function updateDiceState(btnId,infoId,posId){
+  const me=gameState?.players?.[myId];
+  const btn=document.getElementById(btnId);
+  if(!btn)return;
+  btn.disabled=!(me&&!me.finished&&gameState.started&&!rolling&&!pendingQ);
+  if(posId){const el=document.getElementById(posId);if(el&&me)el.textContent=`Casilla: ${me.pos}`;}
 }
 
 // ===== DICE =====
-function updateDiceState(btnId, infoId, posId){
-  const me = gameState?.players?.[myId];
-  const btn = document.getElementById(btnId);
-  if (!btn) return;
-  const canRoll = me && !me.finished && gameState.started && !rolling;
-  btn.disabled = !canRoll;
-  if (posId){
-    const el = document.getElementById(posId);
-    if (el && me) el.textContent = `Casilla: ${me.pos}`;
-  }
-}
+const FACES=['','⚀','⚁','⚂','⚃','⚄','⚅'];
 
-const FACES = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
+window.rollDice=async()=>{
+  if(rolling||pendingQ)return;
+  const me=gameState?.players?.[myId];
+  if(!me||me.finished||!gameState.started)return;
+  rolling=true;
+  ['diceBtn','pvDiceBtn'].forEach(id=>{const e=document.getElementById(id);if(e)e.disabled=true;});
 
-window.rollDice = async () => {
-  if (rolling) return;
-  const me = gameState?.players?.[myId];
-  if (!me || me.finished || !gameState.started) return;
-  rolling = true;
-  ['diceBtn','pvDiceBtn'].forEach(id=>{ const e=document.getElementById(id); if(e) e.disabled=true; });
+  let n=12;
+  const iv=setInterval(()=>{
+    const r=Math.ceil(Math.random()*6);
+    ['diceBtn','pvDiceBtn'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=FACES[r];});
+    if(--n<=0)clearInterval(iv);
+  },75);
 
-  // Animate
-  let n = 12;
-  const iv = setInterval(()=>{
-    const r = Math.ceil(Math.random()*6);
-    ['diceBtn','pvDiceBtn'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=FACES[r]; });
-    if(--n<=0) clearInterval(iv);
-  }, 75);
+  setTimeout(async()=>{
+    const roll=Math.ceil(Math.random()*6);
+    ['diceBtn','pvDiceBtn'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=FACES[roll];});
 
-  setTimeout(async ()=>{
-    const roll = Math.ceil(Math.random()*6);
-    ['diceBtn','pvDiceBtn'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=FACES[roll]; });
+    const snap=await get(roomRef());
+    const st=snap.val();
+    const player=st.players[myId];
+    let newPos=player.pos+roll;
+    let msg=`${myName} sacó ${roll}`;
+    let winner=st.winner;
 
-    // Fresh read to avoid conflicts
-    const snap = await get(roomRef());
-    const st = snap.val();
-    const player = st.players[myId];
-    let newPos = player.pos + roll;
-    let msg = `${myName} sacó ${roll}`;
-    let winner = st.winner;
-
-    if (newPos >= TOTAL){
-      newPos = TOTAL;
-      winner = myName;
-      msg += ` → 🏆 ¡GANÓ en casilla ${newPos}!`;
-    } else if (SNAKES[newPos]){
-      const from = newPos; newPos = SNAKES[newPos];
-      msg += ` → casilla ${from} 🐍 bajó a ${newPos}`;
-    } else if (LADDERS[newPos]){
-      const from = newPos; newPos = LADDERS[newPos];
-      msg += ` → casilla ${from} 🪜 subió a ${newPos}`;
-    } else {
-      msg += ` → casilla ${newPos}`;
+    if(newPos>=TOTAL){
+      newPos=TOTAL;
+      winner=myName;
+      msg+=` → 🏆 ¡GANÓ en casilla ${newPos}!`;
+      const logArr=Array.isArray(st.log)?[msg,...st.log].slice(0,60):[msg];
+      await update(roomRef(),{[`players/${myId}/pos`]:newPos,[`players/${myId}/finished`]:true,log:logArr,winner});
+      rolling=false;
+      return;
     }
 
-    const logArr = Array.isArray(st.log) ? [msg, ...st.log].slice(0,60) : [msg];
+    // Check snake or ladder
+    if(SNAKES[newPos]){
+      // Show question — if correct: stay, if wrong: go down
+      const q=randQ();
+      msg+=` → casilla ${newPos} 🐍`;
+      const logArr=Array.isArray(st.log)?[msg,...st.log].slice(0,60):[msg];
+      await update(roomRef(),{[`players/${myId}/pos`]:newPos,log:logArr});
+      rolling=false;
+      pendingQ={type:'snake',from:newPos,to:SNAKES[newPos],question:q};
+      showQuestion();
+    } else if(LADDERS[newPos]){
+      // Show question — if correct: go up, if wrong: stay
+      const q=randQ();
+      msg+=` → casilla ${newPos} 🪜`;
+      const logArr=Array.isArray(st.log)?[msg,...st.log].slice(0,60):[msg];
+      await update(roomRef(),{[`players/${myId}/pos`]:newPos,log:logArr});
+      rolling=false;
+      pendingQ={type:'ladder',from:newPos,to:LADDERS[newPos],question:q};
+      showQuestion();
+    } else {
+      msg+=` → casilla ${newPos}`;
+      const logArr=Array.isArray(st.log)?[msg,...st.log].slice(0,60):[msg];
+      await update(roomRef(),{[`players/${myId}/pos`]:newPos,log:logArr});
+      rolling=false;
+    }
+  },950);
+};
 
-    const updates = {};
-    updates[`players/${myId}/pos`] = newPos;
-    updates[`players/${myId}/finished`] = newPos >= TOTAL;
-    updates['log'] = logArr;
-    if (winner) updates['winner'] = winner;
-    await update(roomRef(), updates);
+// ===== QUESTION MODAL =====
+function showQuestion(){
+  const q=pendingQ;
+  const modal=document.getElementById('questionModal');
+  const badge=document.getElementById('qBadge');
+  const isSnake=q.type==='snake';
 
-    rolling = false;
-  }, 950);
+  badge.textContent=isSnake?'🐍 ¡Serpiente! Responde bien para salvarte':'🪜 ¡Escalera! Responde bien para subir';
+  badge.className='q-badge '+(isSnake?'q-snake':'q-ladder');
+  document.getElementById('qCategory').textContent='📚 '+q.question.cat;
+  document.getElementById('qText').textContent=q.question.text;
+  document.getElementById('qResult').textContent='';
+  document.getElementById('qResult').className='q-result';
+
+  // disable buttons initially (will re-enable)
+  document.querySelectorAll('.q-btn').forEach(b=>b.disabled=false);
+  modal.style.display='flex';
+}
+
+window.answerQuestion=async(userAnswer)=>{
+  const q=pendingQ;
+  if(!q)return;
+  document.querySelectorAll('.q-btn').forEach(b=>b.disabled=true);
+
+  const correct=userAnswer===q.question.answer;
+  const resultEl=document.getElementById('qResult');
+
+  const snap=await get(roomRef());
+  const st=snap.val();
+  let finalPos=q.from;
+  let msg='';
+
+  if(q.type==='snake'){
+    if(correct){
+      // Stay in current position (don't go down)
+      finalPos=q.from;
+      msg=`${myName} respondió ✅ y se salvó de la serpiente en casilla ${q.from}`;
+      resultEl.textContent='✅ ¡Correcto! Te salvaste de bajar 🎉';
+      resultEl.className='q-result q-correct';
+    } else {
+      // Go down
+      finalPos=q.to;
+      msg=`${myName} respondió ❌ y bajó de ${q.from} a ${q.to} 🐍`;
+      resultEl.textContent=`❌ Incorrecto. Bajas a casilla ${q.to}`;
+      resultEl.className='q-result q-wrong';
+    }
+  } else {
+    if(correct){
+      // Go up
+      finalPos=q.to;
+      msg=`${myName} respondió ✅ y subió de ${q.from} a ${q.to} 🪜`;
+      resultEl.textContent=`✅ ¡Correcto! Subes a casilla ${q.to} 🎉`;
+      resultEl.className='q-result q-correct';
+    } else {
+      // Stay
+      finalPos=q.from;
+      msg=`${myName} respondió ❌ y se quedó en casilla ${q.from}`;
+      resultEl.textContent=`❌ Incorrecto. Te quedas en casilla ${q.from}`;
+      resultEl.className='q-result q-wrong';
+    }
+  }
+
+  const logArr=Array.isArray(st.log)?[msg,...st.log].slice(0,60):[msg];
+  const finished=finalPos>=TOTAL;
+  const updates={[`players/${myId}/pos`]:finalPos,[`players/${myId}/finished`]:finished,log:logArr};
+  if(finished)updates.winner=myName;
+  await update(roomRef(),updates);
+
+  setTimeout(()=>{
+    document.getElementById('questionModal').style.display='none';
+    pendingQ=null;
+    updateDiceState('diceBtn','diceInfo','myPosInfo');
+    updateDiceState('pvDiceBtn','pvDiceInfo',null);
+    if(finished)showWinner(myName);
+  },2200);
 };
 
 // ===== BOARD =====
 function renderBoard(){
-  const canvas = document.getElementById('board');
-  const ctx = canvas.getContext('2d');
-  const W=700, H=700, COLS=7, ROWS=Math.ceil(TOTAL/COLS);
-  const cw=W/COLS, ch=H/ROWS;
+  const canvas=document.getElementById('board');
+  const ctx=canvas.getContext('2d');
+  const W=700,H=700,COLS=7,ROWS=Math.ceil(TOTAL/COLS);
+  const cw=W/COLS,ch=H/ROWS;
   ctx.clearRect(0,0,W,H);
-
-  // bg
   ctx.fillStyle='#2d5a27'; ctx.fillRect(0,0,W,H);
 
   for(let i=1;i<=TOTAL;i++){
     const {x,y}=cellXY(i,cw,ch,ROWS);
-    let bg = i%2===0 ? '#4a7c40' : '#5a9048';
-    if(SNAKES[i])  bg='#7f1d1d';
-    if(LADDERS[i]) bg='#1e3a5f';
-    if(i===TOTAL)  bg='#713f12';
-
+    let bg=i%2===0?'#4a7c40':'#5a9048';
+    if(SNAKES[i])bg='#7f1d1d';
+    if(LADDERS[i])bg='#1e3a5f';
+    if(i===TOTAL)bg='#713f12';
     roundRect(ctx,x+2,y+2,cw-4,ch-4,7);
     ctx.fillStyle=bg; ctx.fill();
     ctx.strokeStyle='#2d5a27'; ctx.lineWidth=2; ctx.stroke();
-
-    // number
     ctx.fillStyle='rgba(255,255,255,.85)';
     ctx.font=`bold ${cw*.2}px sans-serif`;
     ctx.textAlign='center'; ctx.textBaseline='top';
-    ctx.fillText(i, x+cw/2, y+5);
-
-    // icons
-    const ic = SNAKES[i]?'🐍': LADDERS[i]?'🪜': i===TOTAL?'🏆':'';
-    if(ic){ ctx.font=`${cw*.38}px sans-serif`; ctx.fillText(ic, x+cw/2, y+ch*.38); }
+    ctx.fillText(i,x+cw/2,y+5);
+    const ic=SNAKES[i]?'🐍':LADDERS[i]?'🪜':i===TOTAL?'🏆':'';
+    if(ic){ctx.font=`${cw*.38}px sans-serif`;ctx.fillText(ic,x+cw/2,y+ch*.38);}
   }
 
-  // players grouped by position
-  const players = Object.values(gameState.players||{});
-  const byPos = {};
-  players.forEach(p=>{ if(!byPos[p.pos]) byPos[p.pos]=[]; byPos[p.pos].push(p); });
-
+  const players=Object.values(gameState.players||{});
+  const byPos={};
+  players.forEach(p=>{if(!byPos[p.pos])byPos[p.pos]=[];byPos[p.pos].push(p);});
   Object.entries(byPos).forEach(([pos,ps])=>{
     const {x,y}=cellXY(+pos,cw,ch,ROWS);
     ps.forEach((p,idx)=>{
-      const ox=(idx%3)*(cw*.27)-cw*.18;
-      const oy=Math.floor(idx/3)*(ch*.28);
-      const cx2=x+cw*.5+ox, cy2=y+ch*.65+oy;
-      const r=Math.min(cw,ch)*.14;
+      const ox=(idx%3)*(cw*.27)-cw*.18, oy=Math.floor(idx/3)*(ch*.28);
+      const cx2=x+cw*.5+ox, cy2=y+ch*.65+oy, r=Math.min(cw,ch)*.14;
       ctx.beginPath(); ctx.arc(cx2,cy2,r,0,Math.PI*2);
       ctx.fillStyle=p.color; ctx.fill();
       ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
       ctx.fillStyle='#fff';
       ctx.font=`bold ${r*1.1}px sans-serif`;
       ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(p.name[0].toUpperCase(), cx2, cy2);
+      ctx.fillText(p.name[0].toUpperCase(),cx2,cy2);
     });
   });
 }
 
 function cellXY(n,cw,ch,rows){
-  const idx=n-1, row=Math.floor(idx/7), col=idx%7;
-  const aC=row%2===0?col:(6-col), aR=rows-1-row;
-  return {x:aC*cw, y:aR*ch};
+  const idx=n-1,row=Math.floor(idx/7),col=idx%7;
+  const aC=row%2===0?col:(6-col),aR=rows-1-row;
+  return{x:aC*cw,y:aR*ch};
 }
-
 function roundRect(ctx,x,y,w,h,r){
   ctx.beginPath();
-  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
 }
 
-// ===== RANKING =====
 function renderRanking(elId){
-  const el=document.getElementById(elId); if(!el) return;
+  const el=document.getElementById(elId);if(!el)return;
   const players=Object.values(gameState.players||{}).sort((a,b)=>b.pos-a.pos);
   el.innerHTML=players.map((p,i)=>`
     <div class="rank-item">
@@ -438,19 +557,16 @@ function renderRanking(elId){
 }
 
 function renderLog(){
-  const el=document.getElementById('logList'); if(!el) return;
+  const el=document.getElementById('logList');if(!el)return;
   const logs=Array.isArray(gameState.log)?gameState.log:[];
   el.innerHTML=logs.map(l=>`<div class="log-entry">${l}</div>`).join('');
 }
 
-// ===== WIN =====
 function showWinner(name){
   document.getElementById('winName').textContent='🎉 '+name+' ganó!';
-  const ws=document.getElementById('winScreen');
-  ws.style.display='flex';
+  document.getElementById('winScreen').style.display='flex';
   confetti();
 }
-
 function confetti(){
   for(let i=0;i<90;i++){
     const el=document.createElement('div');
@@ -458,18 +574,16 @@ function confetti(){
       background:${COLORS[Math.floor(Math.random()*COLORS.length)]};
       left:${Math.random()*100}vw;top:-20px;z-index:9999;pointer-events:none`;
     document.body.appendChild(el);
-    el.animate([
-      {transform:'translateY(0) rotate(0)',opacity:1},
-      {transform:`translateY(110vh) rotate(${Math.random()*720}deg)`,opacity:0}
-    ],{duration:2000+Math.random()*2000,delay:Math.random()*800}).onfinish=()=>el.remove();
+    el.animate([{transform:'translateY(0) rotate(0)',opacity:1},
+      {transform:`translateY(110vh) rotate(${Math.random()*720}deg)`,opacity:0}],
+      {duration:2000+Math.random()*2000,delay:Math.random()*800}).onfinish=()=>el.remove();
   }
 }
 
-// ===== AUTO-JOIN FROM URL =====
 window.addEventListener('load',()=>{
-  const p=new URLSearchParams(window.location.search);
+  const p=new URLSearchParams(location.search);
   const r=p.get('room');
-  if(r) document.getElementById('codeIn').value=r.toUpperCase();
+  if(r)document.getElementById('codeIn').value=r.toUpperCase();
 });
 </script>
 </body>
